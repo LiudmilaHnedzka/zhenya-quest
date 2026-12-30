@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новогодний квест для Жени</title>
+<meta name="claude:search" content="A New Year quest game for a child: Ded Moroz from Bruges lost a gift, and the player solves four small tasks (math problems, cooking Belgian waffles, catching snowflakes, finding hidden gifts in a snowy town) to collect four digits that open a treasure chest. Night winter town with stepped gables, a belfry tower and falling snow, in Russian.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2c44;--deep:#0a1f31;--snow:#f4f8fb;--red:#e23b3b;--gold:#ffd25a;--ice:#9fd3f0;--ink:#f4f8fb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:16px 16px 40px}
+h1,h2{font-family:"Russo One",Rubik,sans-serif;line-height:1.08;margin:.2em 0 .3em;font-weight:400}
+h1{font-size:clamp(30px,7vw,48px)}h2{font-size:clamp(24px,5.5vw,34px)}
+.scene{width:100%;display:block;border-radius:14px;background:var(--deep)}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0 10px;flex-wrap:wrap}
+.digits{display:flex;gap:6px}
+.dg{width:42px;height:50px;border-radius:8px;background:var(--deep);border:2px solid #2b5878;display:grid;place-items:center;font:28px "Russo One",sans-serif;color:var(--gold)}
+.dg.on{border-color:var(--gold);box-shadow:0 0 12px #ffd25a66}
+button{font:600 18px Rubik,sans-serif;min-height:48px;padding:10px 20px;border-radius:12px;border:0;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 4px 0 #9c1f1f}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #9c1f1f}
+button:focus-visible,.tile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button.ghost{background:transparent;box-shadow:none;border:2px solid #2b5878;color:var(--ice);font-size:15px;min-height:44px;padding:6px 14px}
+.card{background:#143a58;border-radius:16px;padding:18px;margin-top:12px}
+.say{display:flex;gap:12px;align-items:flex-start}
+.say svg{flex:none;width:74px;height:74px}
+.bubble{background:var(--snow);color:#14283a;border-radius:14px;padding:12px 14px;position:relative}
+.bubble b{color:var(--red)}
+.q{font-size:20px;margin:10px 0}
+input.ans{font:800 26px Rubik,sans-serif;width:120px;padding:8px 12px;border-radius:10px;border:3px solid #2b5878;background:var(--snow);color:#14283a;text-align:center}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.msg{min-height:1.6em;font-weight:600;color:var(--gold);margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.tile{background:var(--snow);color:#14283a;border:3px solid transparent;border-radius:14px;padding:10px 4px;text-align:center;cursor:pointer;font-weight:600;font-size:15px;box-shadow:none;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.tile .e{font-size:38px;line-height:1}
+.tile.ok{border-color:#3fbf6b;background:#e3f8ea}
+.tile.no{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#game{width:100%;height:56vh;max-height:460px;display:block;border-radius:14px;background:linear-gradient(#0a1f31,#1d4a6b);touch-action:none}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center;margin-top:10px}
+.pad button{padding:0;font:24px "Russo One",sans-serif;background:#2b5878;box-shadow:0 4px 0 #18374f}
+.letter{background:var(--snow);color:#14283a;font-size:18px;line-height:1.6}
+.code{font:28px "Russo One",sans-serif;letter-spacing:.06em;background:var(--snow);color:#14283a;padding:12px 16px;border-radius:12px;text-align:center;overflow-wrap:anywhere}
+.small{font-size:14px;color:var(--ice)}
+.hide{display:none}
+@media(prefers-reduced-motion:reduce){.tile.no{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main>
+  <div class="bar">
+    <div class="digits" id="digits"></div>
+    <button class="ghost" id="sound" type="button">Звук: вкл</button>
+  </div>
+  <section id="view"></section>
+</main>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="ded" viewBox="0 0 100 120">
+      <rect x="22" y="58" width="56" height="52" rx="4" fill="#e23b3b"/>
+      <rect x="22" y="84" width="56" height="8" fill="#f4f8fb"/>
+      <rect x="44" y="84" width="12" height="8" fill="#ffd25a"/>
+      <rect x="10" y="60" width="14" height="36" rx="3" fill="#e23b3b"/>
+      <rect x="76" y="60" width="14" height="36" rx="3" fill="#e23b3b"/>
+      <rect x="9" y="94" width="16" height="10" rx="3" fill="#f4f8fb"/>
+      <rect x="75" y="94" width="16" height="10" rx="3" fill="#f4f8fb"/>
+      <rect x="26" y="18" width="48" height="42" rx="4" fill="#ffd9b8"/>
+      <rect x="24" y="44" width="52" height="30" rx="6" fill="#f4f8fb"/>
+      <rect x="36" y="30" width="7" height="7" fill="#14283a"/>
+      <rect x="57" y="30" width="7" height="7" fill="#14283a"/>
+      <rect x="45" y="38" width="10" height="8" rx="3" fill="#f29b8e"/>
+      <rect x="22" y="6" width="56" height="16" rx="4" fill="#e23b3b"/>
+      <rect x="20" y="18" width="60" height="8" rx="3" fill="#f4f8fb"/>
+      <rect x="66" y="0" width="12" height="12" rx="6" fill="#f4f8fb"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+{
+const STEPS = ['intro','math','waffle','snow','find','chest'];
+const PRIZE = [2,0,2,7];
+// Код карты Robux. Хранится не открытым текстом; пустая строка = код ещё не вставлен.
+const SECRET = 'Q1RONlZFOFA2Nko5NU5CUg==';
+const FROM = 'Тётя Мила и дядя Крис из Бельгии';
+
+let S = {step:0, got:0, math:0, waffle:[], flakes:0, found:[], muted:false};
+try { const s = JSON.parse(localStorage.getItem('zhenya-quest')||'null'); if (s) S = {...S, ...s}; } catch(e) {}
+const H = window.claude?.hot;
+const save = () => { try { localStorage.setItem('zhenya-quest', JSON.stringify(S)); } catch(e) {} };
+H?.snapshot?.(() => S);
+
+const $ = id => document.getElementById(id);
+const view = $('view');
+
+/* sound */
+let ac;
+function tone(notes){
+  if (S.muted) return;
+  try {
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    let t = ac.currentTime;
+    for (const [f,d] of notes){
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type='triangle'; o.frequency.value=f; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(.18,t); g.gain.exponentialRampToValueAtTime(.001,t+d*.95);
+      o.start(t); o.stop(t+d); t+=d;
+    }
+  } catch(e) {}
+}
+const yes = () => tone([[784,.1],[1047,.18]]);
+const oops = () => tone([[220,.18]]);
+const jingle = () => tone([[659,.15],[659,.15],[659,.3],[659,.15],[659,.15],[659,.3],[659,.15],[784,.15],[523,.2],[587,.1],[659,.45]]);
+$('sound').onclick = () => { S.muted=!S.muted; $('sound').textContent='Звук: '+(S.muted?'выкл':'вкл'); save(); };
+$('sound').textContent='Звук: '+(S.muted?'выкл':'вкл');
+
+function digits(){
+  $('digits').innerHTML = PRIZE.map((d,i)=>`<div class="dg ${i<S.got?'on':''}">${i<S.got?d:'?'}</div>`).join('');
+}
+const ded = (txt) => `<div class="say"><svg viewBox="0 0 100 120" aria-hidden="true"><use href="#ded"/></svg><div class="bubble">${txt}</div></div>`;
+
+function town(gifts){
+  // Bruges at night: stepped gables, belfry, canal
+  const houses = [[0,'#c9553f'],[70,'#e0a43c'],[140,'#6f8f5a'],[290,'#b5474a'],[360,'#d98a3d'],[430,'#5d7fa3'],[500,'#c9553f']];
+  const gable = (x,c) => `<g transform="translate(${x},0)"><path d="M0 300V170h10v-14h10v-14h10v-14h10v14h10v14h10v14h10v130z" fill="${c}"/><rect x="0" y="122" width="70" height="0"/><rect x="14" y="200" width="14" height="20" fill="#ffd25a"/><rect x="42" y="200" width="14" height="20" fill="#ffd25a" opacity=".7"/><rect x="14" y="240" width="14" height="20" fill="#ffd25a" opacity=".5"/><rect x="42" y="240" width="14" height="20" fill="#ffd25a"/><path d="M0 172h10v-14h10v-14h10v-14h10v14h10v14h10v14h10v-3H60v-14H50v-14H40v-14H30v14H20v14H10v14H0z" fill="#f4f8fb"/></g>`;
+  const belfry = `<g transform="translate(212,0)"><rect x="0" y="120" width="76" height="180" fill="#a86b45"/><rect x="10" y="60" width="56" height="70" fill="#b8784f"/><rect x="18" y="20" width="40" height="46" fill="#c98a5d"/><path d="M14 20h48L38 0z" fill="#5a3a26"/><circle cx="38" cy="90" r="12" fill="#f4f8fb"/><path d="M38 90v-8M38 90h6" stroke="#14283a" stroke-width="2"/><rect x="26" y="150" width="24" height="40" fill="#ffd25a"/><rect x="0" y="118" width="76" height="6" fill="#f4f8fb"/><rect x="10" y="58" width="56" height="5" fill="#f4f8fb"/></g>`;
+  const gift = (g,i) => (gifts && !S.found.includes(i)) ? `<g class="gift" data-i="${i}" transform="translate(${g[0]},${g[1]}) scale(${g[2]||1})" style="cursor:pointer"><rect x="-14" y="-14" width="46" height="46" fill="transparent"/><rect x="0" y="0" width="18" height="16" fill="#e23b3b"/><rect x="7" y="0" width="4" height="16" fill="#ffd25a"/><rect x="-1" y="-4" width="20" height="5" fill="#ffd25a"/></g>` : '';
+  const G = [[30,288,.8],[268,52,.7],[455,146,.8],[150,330,.9],[540,262,.75]];
+  return `<svg class="scene" id="town" viewBox="0 0 570 380" role="img" aria-label="Ночной Брюгге: дома со ступенчатыми крышами, башня Белфорт и канал">
+    <rect width="570" height="380" fill="#0a1f31"/>
+    <circle cx="500" cy="60" r="26" fill="#f4f8fb" opacity=".9"/>
+    ${[[40,40],[120,80],[180,30],[330,50],[400,90],[90,120],[450,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`).join('')}
+    ${houses.map(([x,c])=>gable(x,c)).join('')}${belfry}
+    <rect y="300" width="570" height="80" fill="#1d4a6b"/>
+    <path d="M0 300h570v6H0z" fill="#f4f8fb"/>
+    <path d="M60 340h120l-14 18H74z" fill="#5a3a26"/><rect x="100" y="320" width="6" height="22" fill="#5a3a26"/>
+    <g transform="translate(330,250) scale(.55)"><use href="#ded"/></g>
+    ${G.map(gift).join('')}
+  </svg>`;
+}
+
+function render(){
+  digits();
+  const st = STEPS[S.step];
+  if (st==='intro'){
+    view.innerHTML = `${town(false)}
+      <h1>Женя, с Новым годом!</h1>
+      ${ded(`Привет, Женя! Я <b>Дед Мороз из Брюгге</b>, это город в Бельгии. Мои эльфы спрятали в сундук с кодом письмо и подарок для тебя, а код забыли 🙈<br>Пройди <b>4 задания</b>: за каждое получишь одну цифру. Соберёшь 4 цифры и откроешь сундук!`)}
+      <div class="row"><button id="go">Поехали!</button></div>`;
+    $('go').onclick = () => { jingle(); next(); };
+  }
+  if (st==='math'){
+    const Q = [
+      ['В мешке у Деда Мороза 7 подарков. Эльф положил ещё 8. Сколько стало подарков?',15],
+      ['Испекли 20 бельгийских вафель. Дед Мороз съел 6 (очень вкусные!). Сколько осталось?',14],
+      ['У Деда Мороза 3 оленя, у каждого 4 ноги. Сколько всего ног?',12],
+      ['На ёлке 5 рядов, в каждом по 5 шариков. Сколько шариков на ёлке?',25]
+    ];
+    const [q,a] = Q[S.math];
+    view.innerHTML = `<h2>Задание 1. Математика</h2>
+      ${ded('Эльфы говорят, ты отлично считаешь! Помоги мне посчитать подарки.')}
+      <div class="card"><div class="small">Вопрос ${S.math+1} из ${Q.length}</div>
+      <div class="q">${q}</div>
+      <form id="f" class="row"><input class="ans" id="ans" inputmode="numeric" autocomplete="off" aria-label="Ответ"><button>Проверить</button></form>
+      <div class="msg" id="msg"></div></div>`;
+    $('ans').focus({preventScroll:true});
+    $('f').onsubmit = e => {
+      e.preventDefault();
+      if (+$('ans').value === a){
+        yes(); S.math++; save();
+        if (S.math >= Q.length) reward('Ты настоящий математик!'); else render();
+      } else { oops(); $('msg').textContent = 'Почти! Попробуй ещё раз.'; $('ans').select(); }
+    };
+  }
+  if (st==='waffle'){
+    const I = [['🥚','яйца',1],['🧦','носок',0],['🥛','молоко',1],['🌾','мука',1],['🔩','гайка',0],['🧈','масло',1],['🥒','огурец',0],['🍬','сахар',1],['🧸','мишка',0]];
+    view.innerHTML = `<h2>Задание 2. Бельгийские вафли</h2>
+      ${ded('В Бельгии пекут самые вкусные вафли! Выбери <b>5 продуктов</b> для теста. Осторожно, эльфы подложили лишнее 😄')}
+      <div class="tiles">${I.map(([e,n],i)=>`<button type="button" class="tile ${S.waffle.includes(i)?'ok':''}" data-i="${i}"><span class="e" aria-hidden="true">${e}</span>${n}</button>`).join('')}</div>
+      <div class="msg" id="msg">Выбрано: ${S.waffle.length} из 5</div>`;
+    view.querySelectorAll('.tile').forEach(b => b.onclick = () => {
+      const i = +b.dataset.i;
+      if (S.waffle.includes(i)) return;
+      if (I[i][2]){ yes(); S.waffle.push(i); save(); b.classList.add('ok'); $('msg').textContent = `Выбрано: ${S.waffle.length} из 5`;
+        if (S.waffle.length===5) setTimeout(()=>reward('Вафли готовы! Дед Мороз съел ещё одну 😋'),400);
+      } else { oops(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); $('msg').textContent = `Ой! ${I[i][1]} в вафли не кладут 😄`; }
+    });
+  }
+  if (st==='snow'){
+    const NEED = 15;
+    view.innerHTML = `<h2>Задание 3. Волшебные снежинки</h2>
+      ${ded(`Для чуда нужно <b>${NEED} волшебных снежинок</b>. Лови их, нажимай на них!`)}
+      <canvas id="game" aria-label="Игра: нажимай на падающие снежинки"></canvas>
+      <div class="msg" id="msg">Поймано: ${S.flakes} из ${NEED}</div>`;
+    snowGame(NEED);
+  }
+  if (st==='find'){
+    view.innerHTML = `<h2>Задание 4. Найди подарки</h2>
+      ${ded('Эльфы спрятали в Брюгге <b>5 маленьких подарков</b>. Найди их все и нажми на каждый!')}
+      ${town(true)}
+      <div class="msg" id="msg">Найдено: ${S.found.length} из 5</div>`;
+    $('town').querySelectorAll('.gift').forEach(g => g.addEventListener('click', () => {
+      const i = +g.dataset.i; if (S.found.includes(i)) return;
+      yes(); S.found.push(i); save(); g.remove();
+      $('msg').textContent = `Найдено: ${S.found.length} из 5`;
+      if (S.found.length===5) setTimeout(()=>reward('Все подарки нашлись!'),300);
+    }));
+  }
+  if (st==='chest'){
+    let typed = '';
+    view.innerHTML = `<h2>Сундук с подарком</h2>
+      ${ded('Ура, у тебя все 4 цифры! Введи их по порядку и открой сундук.')}
+      <div class="card" id="box">
+        <svg viewBox="0 0 200 130" style="width:200px;display:block;margin:0 auto" aria-hidden="true"><rect x="20" y="55" width="160" height="70" rx="6" fill="#a86b45"/><path d="M20 60q80-60 160 0z" fill="#c98a5d"/><rect x="20" y="55" width="160" height="8" fill="#ffd25a"/><rect x="88" y="62" width="24" height="28" rx="4" fill="#ffd25a"/><circle cx="100" cy="74" r="4" fill="#5a3a26"/></svg>
+        <div class="digits" id="typed" style="justify-content:center;margin-top:8px"></div>
+        <div class="pad">${[1,2,3,4,5,6,7,8,9,'←',0,'OK'].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div>
+        <div class="msg" id="msg" style="text-align:center"></div>
+      </div>`;
+    const show = () => $('typed').innerHTML = [0,1,2,3].map(i=>`<div class="dg ${typed[i]!==undefined?'on':''}">${typed[i]??''}</div>`).join('');
+    show();
+    view.querySelectorAll('.pad button').forEach(b => b.onclick = () => {
+      const k = b.dataset.k;
+      if (k==='←') typed = typed.slice(0,-1);
+      else if (k==='OK'){ if (typed===PRIZE.join('')) return open(); oops(); $('msg').textContent='Не тот код. Посмотри на цифры сверху!'; typed=''; }
+      else if (typed.length<4) typed += k;
+      show();
+    });
+  }
+}
+
+function open(){
+  jingle(); S.step = STEPS.length; save(); digits();
+  let code = '';
+  try { code = SECRET ? decodeURIComponent(escape(atob(SECRET))).split('').reverse().join('') : ''; } catch(e) {}
+  const codeBlock = code ? `<div class="card">
+      <div class="code" id="code">${code}</div>
+      <div class="row" style="justify-content:center"><button id="copy" type="button">Скопировать код</button></div>
+      <p class="small">Как получить Robux: зайди на сайт <b>roblox.com/redeem</b> в браузере (не в приложении), войди в свой аккаунт, вставь код и нажми «Redeem». Лучше вместе с мамой.</p>
+    </div>` : `<div class="card" style="text-align:center"><div style="font-size:54px" aria-hidden="true">🎁</div><b style="font-size:20px">Твой подарок от тёти Милы и дяди Криса ждёт тебя у мамы!</b><p class="small">Спроси у неё, она знает 😉</p></div>`;
+  view.innerHTML = `${town(false)}
+    <h1>Сундук открыт! 🎉</h1>
+    ${ded(`Молодец, Женя! Ты помог Деду Морозу из Брюгге, и в сундуке письмо для тебя.`)}
+    <div class="card letter"><b>Дорогой Женя!</b><br>Мои эльфы рассказали, что ты умный, добрый и смелый мальчик. Ты отлично считаешь, умеешь готовить и проходишь самые сложные уровни. В новом году у тебя всё получится! Если что-то трудно, это просто сложный уровень: ты его обязательно пройдёшь, а рядом всегда люди, которые тебя любят.<br><br>Обнимаю тебя из снежного Брюгге!<br><i>Дед Мороз</i></div>
+    ${codeBlock}
+    <div class="card"><b>С Новым 2027 годом!</b> Пусть в новом году будет много радости, вкусных вафель и пройденных уровней.<br>${FROM}</div>
+    <div class="row"><button class="ghost" id="again" type="button">Пройти квест ещё раз</button></div>`;
+  burst();
+  if ($('copy')) $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent='Скопировано!'; } catch(e) { $('copy').textContent='Выдели код и скопируй'; } };
+  $('again').onclick = () => { S = {...S, step:0, got:0, math:0, waffle:[], flakes:0, found:[]}; save(); render(); };
+}
+
+function reward(text){
+  jingle();
+  const d = PRIZE[S.got];
+  view.innerHTML = `<div class="card" style="text-align:center">
+    <h2>${text}</h2>
+    <p>Твоя ${['первая','вторая','третья','четвёртая'][S.got]} цифра:</p>
+    <div class="dg on" style="width:90px;height:110px;font-size:64px;margin:0 auto">${d}</div>
+    <div class="row" style="justify-content:center;margin-top:16px"><button id="nx">Дальше</button></div></div>`;
+  S.got++; save(); digits(); burst();
+  $('nx').onclick = next;
+}
+function next(){ S.step++; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+/* snow game */
+let gameRAF;
+function snowGame(NEED){
+  const c = $('game'), x = c.getContext('2d');
+  const fit = () => { c.width = c.clientWidth*devicePixelRatio; c.height = c.clientHeight*devicePixelRatio; };
+  fit(); const ro = new ResizeObserver(fit); ro.observe(c);
+  const F = [];
+  const add = () => F.push({x:Math.random()*c.width, y:-30*devicePixelRatio, r:(18+Math.random()*12)*devicePixelRatio, v:(.7+Math.random()*1.1)*devicePixelRatio, a:Math.random()*6, pop:0});
+  for (let i=0;i<4;i++) add();
+  let t=0;
+  function flake(f){
+    x.save(); x.translate(f.x,f.y); x.rotate(f.a); x.strokeStyle = f.pop? '#ffd25a':'#f4f8fb'; x.lineWidth = 3*devicePixelRatio; x.lineCap='round';
+    const s = f.pop ? f.r*(1+f.pop/10) : f.r; x.globalAlpha = f.pop? 1-f.pop/12 : 1;
+    for (let k=0;k<6;k++){ x.rotate(Math.PI/3); x.beginPath(); x.moveTo(0,0); x.lineTo(0,s); x.moveTo(0,s*.55); x.lineTo(s*.22,s*.75); x.moveTo(0,s*.55); x.lineTo(-s*.22,s*.75); x.stroke(); }
+    x.restore();
+  }
+  function loop(){
+    if (!document.body.contains(c)) { ro.disconnect(); return; }
+    t++; if (t%38===0 && F.length<9) add();
+    x.clearRect(0,0,c.width,c.height);
+    for (let i=F.length-1;i>=0;i--){ const f=F[i];
+      if (f.pop){ f.pop++; if (f.pop>12) F.splice(i,1); }
+      else { f.y+=f.v; f.a+=.01; f.x+=Math.sin((t+i*30)/40)*.6; if (f.y>c.height+40) { F.splice(i,1); add(); } }
+      flake(f);
+    }
+    gameRAF = requestAnimationFrame(loop);
+  }
+  cancelAnimationFrame(gameRAF); loop();
+  c.addEventListener('pointerdown', e => {
+    const b = c.getBoundingClientRect(), px=(e.clientX-b.left)*devicePixelRatio, py=(e.clientY-b.top)*devicePixelRatio;
+    for (const f of F){ if (!f.pop && Math.hypot(f.x-px,f.y-py) < f.r*1.6){ f.pop=1; yes(); S.flakes++; save(); add();
+      $('msg').textContent = `Поймано: ${Math.min(S.flakes,NEED)} из ${NEED}`;
+      if (S.flakes>=NEED){ S.flakes=NEED; cancelAnimationFrame(gameRAF); setTimeout(()=>reward('Сколько волшебства!'),300); }
+      break; } }
+  });
+}
+
+/* background snow + confetti */
+const bg = $('snow'), bx = bg.getContext('2d'); let P = [], C = [];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function bgfit(){ bg.width = innerWidth; bg.height = innerHeight; P = Array.from({length: still?0:Math.round(innerWidth/14)}, () => ({x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:1+Math.random()*2.4, v:.3+Math.random()*.8})); }
+addEventListener('resize', bgfit); bgfit();
+function burst(){ if (still) return; for (let i=0;i<90;i++) C.push({x:innerWidth/2, y:innerHeight/3, vx:(Math.random()-.5)*12, vy:-Math.random()*10-2, c:['#e23b3b','#ffd25a','#9fd3f0','#3fbf6b','#fff'][i%5], l:90}); }
+(function bgloop(){
+  bx.clearRect(0,0,bg.width,bg.height); bx.fillStyle='rgba(255,255,255,.8)';
+  for (const p of P){ p.y+=p.v; p.x+=Math.sin(p.y/50)*.3; if (p.y>bg.height){ p.y=-5; p.x=Math.random()*bg.width; } bx.beginPath(); bx.arc(p.x,p.y,p.r,0,7); bx.fill(); }
+  for (let i=C.length-1;i>=0;i--){ const q=C[i]; q.x+=q.vx; q.y+=q.vy; q.vy+=.3; q.l--; bx.fillStyle=q.c; bx.fillRect(q.x,q.y,7,7); if (q.l<0) C.splice(i,1); }
+  requestAnimationFrame(bgloop);
+})();
+
+if (S.step >= STEPS.length) open(); else render();
+}
+</script>
+</body>
+</html>
